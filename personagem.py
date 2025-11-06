@@ -1,13 +1,20 @@
 from random import randint
+from rich.console import Console
+console = Console()
 class Personagem:
     """
     A classe Personagem representa um personagem genérico em um jogo.
     """
-    def __init__(self, nome, idade, vidamax):
+    def __init__(self, nome, vidamax):
         self.nome = nome
-        self.idade = idade
         self.vidamax = vidamax
         self.vida = vidamax
+        self.nivel = 1
+        self.xp = 0
+        # atributos
+        self.atk = 0
+        self.defs = 0
+        self.luk = 0
 
     def alterar_vida(self, incremento):
         """
@@ -15,13 +22,11 @@ class Personagem:
         """
         if incremento >= 0:
             self.vida += incremento
-            print(f'Vida de {self.nome} após upgrade: {self.vida}')
         else:
             if self.vida < incremento:
                 self.vida = 0
             else:
                 self.vida += incremento
-            print(f'Vida de {self.nome} após downgrade: {self.vida}')
 
     def update_nome(self, nome_editado):
         """
@@ -36,22 +41,14 @@ class Personagem:
         """
         Reduz a vida de outro personagem atacado pelo vilão.
         """
-        print(f'{self.nome} atacou {alvo.nome} por {dano} dano!')
+        console.print(f'{self.nome} atacou {alvo.nome} por {dano} dano!')
         dano = dano * -1
         alvo.alterar_vida(dano)
-    
-class Heroi(Personagem):
-    """
-    A classe Heroi representa as características de um heroi no jogo.
-    Herda da classe Personagem.
-    """
-    def __init__(self, nome, idade, vidamax, nivel):
-        super().__init__(nome, idade, vidamax)
-        self.nivel = nivel
-        self.xp = 0
-        self.atk = 5 * 1 + (self.nivel / 2) 
 
     def alterar_xp(self, incremento):
+        """
+        Altera seu XP e aumenta seu nível após ganhar 100 xp.
+        """
         self.xp += incremento
         print(f'{self.nome} ganhou {self.xp} pontos de experiencia!')
         if self.xp > 100:
@@ -60,23 +57,36 @@ class Heroi(Personagem):
                 self.nivel += 1
                 print(f'{self.nome} aumentou para o nível {self.nivel}!')
 
+class Heroi(Personagem):
+    """
+    A classe Heroi representa as características de um heroi no jogo.
+    Herda da classe Personagem.
+    """
+    def __init__(self, nome, vidamax, nivel):
+        super().__init__(nome, vidamax)
+        self.nivel = nivel
+        self.atk = 5 * (1 + (self.nivel / 2) )
+        self.defs = 2 * (1 + (self.nivel / 3))
+        self.luk = 1 * (1 + (self.nivel / 4))
+
     def __str__(self):
-        return f'Herói: {self.nome}, Idade: {self.idade}, Vida: {self.vida}, Nível: {self.nivel}'
+        return f'{self.nome}\n{self.vida}/{self.vidamax}\nNível: {self.nivel}'
 
 class Vilao(Personagem):
     """
     A classe Vilao representa as características de um vilão no jogo.
     Herda da classe Personagem.
     """
-    def __init__(self, nome, idade, vidamax, maldade):
-        super().__init__(nome, idade, vidamax)
-        niveis_validos = ['Baixa', 'Média', 'Alta']
-        if maldade not in niveis_validos:
-            raise ValueError(f"Nível de maldade inválido! Escolha entre {niveis_validos}")
-        self.maldade = maldade
+    def __init__(self, nome, vidamax, atk, defs, luk, exp):
+        super().__init__(nome, vidamax)
+        # Definir atributos do vilão, incluindo quanto XP ele dá ao jogador após ser derrotado.
+        self.atk = atk
+        self.defs = defs
+        self.luk = luk
+        self.exp = exp
 
     def __str__(self):
-        return f'Vilão: {self.nome}, Idade: {self.idade}, Vida: {self.vida}, Maldade: {self.maldade}'
+        return f'{self.nome}\n{self.vida}/{self.vidamax}'
     
     def escolheracao(self, alvo):
         escolha = randint(0, 10)
@@ -84,6 +94,6 @@ class Vilao(Personagem):
             self.ataque(alvo, 10)
 
 class ListaPersonagens:
-    link = Heroi('Link', 30, 100, 1)
-    zelda = Personagem('Zelda', 28, 80)
-    ganon = Vilao('Ganon', 45, 120, 'Alta')
+    link = Heroi('Link', 100, 1)
+    zelda = Personagem('Zelda', 80)
+    ganon = Vilao('Ganon', 120, 10, 5, 5, 300)
