@@ -1,5 +1,7 @@
 from random import randint
 from rich.console import Console
+from gerenciadordados import GerenciadorDados
+
 console = Console()
 class Personagem:
     """
@@ -62,7 +64,7 @@ class Heroi(Personagem):
     A classe Heroi representa as características de um heroi no jogo.
     Herda da classe Personagem.
     """
-    def __init__(self, nome, vidamax, nivel):
+    def __init__(self, nome, vidamax, vida, nivel, xp):
         super().__init__(nome, vidamax)
         self.nivel = nivel
         self.atk = 5 * (1 + (self.nivel / 2) )
@@ -93,7 +95,11 @@ class Vilao(Personagem):
         if escolha < 5:
             self.ataque(alvo, 10)
 
-class ListaPersonagens:
-    link = Heroi('Link', 100, 1)
+class GerenciadorPlayer:
+        def criarpersonagem(nome, vida, nivel):
+            heroi = Heroi(nome, vida, vida, nivel, 0)
+            GerenciadorDados.salvarplayer(heroi)
+
+class ListaNPCS:
     zelda = Personagem('Zelda', 80)
     ganon = Vilao('Ganon', 120, 10, 5, 5, 300)
